@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ChiffrAO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#23272b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ChiffrAO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#e9eaeb;--card:#fff;--ink:#23272b;--mute:#6a7178;--line:#d3d6d9;--acc:#f2b705;--steel:#2f5d7c;--ok:#2e7d4f;--bad:#b3392f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181b;--card:#1f2327;--ink:#eceff1;--mute:#9aa2a9;--line:#343a40;--steel:#7fb2d3;--ok:#5fbf86;--bad:#ef8a80}}
+:root[data-theme="dark"]{--bg:#15181b;--card:#1f2327;--ink:#eceff1;--mute:#9aa2a9;--line:#343a40;--steel:#7fb2d3;--ok:#5fbf86;--bad:#ef8a80}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:80px}
+header{background:var(--ink);color:var(--bg);padding:12px 16px}
+header h1{font:700 22px 'Arial Narrow','Roboto Condensed',system-ui,sans-serif;margin:0}header p{margin:0;font-size:13px;opacity:.75}
+.hero{background:var(--acc);color:#23272b;padding:10px 16px;display:flex;justify-content:space-between;align-items:flex-end}
+.hero small{display:block;font-size:12px}.hero b{font:700 28px 'Arial Narrow','Roboto Condensed',system-ui,sans-serif}
+main{padding:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px}
+h2{font:700 19px 'Arial Narrow','Roboto Condensed',system-ui,sans-serif;margin:2px 0 8px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row.tot{font-weight:600}.row.big{font:700 20px 'Arial Narrow','Roboto Condensed',system-ui,sans-serif}
+.mute{color:var(--mute);font-size:13px}.warn{color:var(--bad);font-weight:600}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0}
+input.n{width:90px;text-align:right}input.w{width:100%}
+button{font:600 14px system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;border:0;border-radius:6px;padding:9px 12px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.acc{background:var(--acc);color:#23272b}button.g{background:none;color:var(--bad);padding:4px 6px}button.s{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--steel);outline-offset:1px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;max-width:480px;margin:0 auto}
+nav button{flex:1;background:none;color:var(--mute);border-radius:0;padding:12px 0;font-size:12.5px;border-top:3px solid transparent}
+nav button[aria-current=true]{color:var(--ink);border-top-color:var(--acc)}
+.form{display:grid;gap:6px;margin-top:8px}.f2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 3px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+td.lot{background:var(--bg);font-weight:600;text-align:left}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}.toast.on{opacity:1}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--acc);color:#23272b}
+@media print{nav,header,.hero,.noprint,.toast{display:none!important}body{background:#fff;color:#000}.card{border:0}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>ChiffrAO</h1><p id="sub"></p></header>
+<div class="hero"><div><small>Prix de vente HT</small><b id="hHT">0</b></div><div style="text-align:right"><small>Déboursé sec</small><b id="hDS" style="font-size:22px">0</b></div></div>
+<main id="v"></main>
+</div>
+<nav><div id="nav"></div></nav><div class="toast" id="toast" role="status"></div>
+<script>
+var CAT={mat:'Matériau',mo:'Main-d’œuvre',eng:'Matériel',st:'Sous-traitance'};
+var AO0=['Registre de commerce et NCC','Attestation de régularité fiscale','Attestation CNPS','Références de travaux similaires','Moyens humains (CV, diplômes)','Moyens matériels','Mémoire technique','Planning d’exécution','Offre financière (devis)'];
+function seed(){return{ent:'Mon entreprise',cur:0,res:[
+{c:'MAT-001',n:'Ciment CPJ 42,5 (sac 50 kg)',cat:'mat',u:'sac',p:5500},{c:'MAT-002',n:'Sable de maçonnerie',cat:'mat',u:'m³',p:12000},{c:'MAT-003',n:'Gravier 15/25',cat:'mat',u:'m³',p:22000},{c:'MAT-004',n:'Eau de chantier',cat:'mat',u:'m³',p:1500},{c:'MAT-005',n:'Agglo creux de 15',cat:'mat',u:'u',p:450},{c:'MO-001',n:'Maçon',cat:'mo',u:'j',p:12000},{c:'MO-002',n:'Manœuvre',cat:'mo',u:'j',p:6000},{c:'ENG-001',n:'Bétonnière 350 L',cat:'eng',u:'j',p:20000},{c:'ENG-002',n:'Pelle hydraulique + conducteur',cat:'eng',u:'h',p:40000}],
+ouv:[{c:'BET-350',n:'Béton dosé à 350 kg/m³',u:'m³',comp:[['MAT-001',7],['MAT-002',.45],['MAT-003',.85],['MAT-004',.18],['MO-001',.4],['MO-002',1.2],['ENG-001',.25]]},{c:'MAC-AG15',n:'Maçonnerie d’agglos de 15',u:'m²',comp:[['MAT-005',12.5],['MAT-001',.35],['MAT-002',.03],['MAT-004',.01],['MO-001',.35],['MO-002',.35]]},{c:'DEB-MEC',n:'Déblai mécanique',u:'m³',comp:[['ENG-002',.04],['MO-002',.02]]}],
+pr:[{n:'Local technique (exemple)',cl:'Client exemple',par:{fc:10,fg:12,al:3,be:8,tva:18,rem:0},lines:[{o:'DEB-MEC',q:120,lot:'Lot 1 - Terrassement'},{o:'BET-350',q:18,lot:'Lot 2 - Gros œuvre'},{o:'MAC-AG15',q:85,lot:'Lot 2 - Gros œuvre'}],ao:AO0.map(function(t){return[t,0]}),date:''}]}}
+var S,tab='proj',ptab='res',edit='';
+try{S=JSON.parse(localStorage.getItem('chiffrao'))}catch(e){S=null}if(!S||!S.pr)S=seed();
+function save(){try{localStorage.setItem('chiffrao',JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(n){return Math.round(n).toLocaleString('fr-FR')}
+function num(v){var x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0?x:0}
+function P(){return S.pr[S.cur]||S.pr[0]}
+function R(c){return S.res.filter(function(r){return r.c===c})[0]}
+function O(c){return S.ouv.filter(function(o){return o.c===c})[0]}
+function ds(o){var t={mat:0,mo:0,eng:0,st:0};if(o)o.comp.forEach(function(x){var r=R(x[0]);if(r)t[r.cat]+=x[1]*r.p});t.all=t.mat+t.mo+t.eng+t.st;return t}
+function K(p){var q=p.par;return(1+q.fc/100)/(1-(q.fg+q.al+q.be)/100)}
+function tot(p){var t={mat:0,mo:0,eng:0,st:0,all:0,lots:{}};p.lines.forEach(function(l){var d=ds(O(l.o)),lt=l.lot||'Sans lot';['mat','mo','eng','st'].forEach(function(k){t[k]+=d[k]*l.q});t.lots[lt]=t.lots[lt]||{ds:0};t.lots[lt].ds+=d.all*l.q});t.all=t.mat+t.mo+t.eng+t.st;t.k=K(p);t.ht=t.all*t.k;return t}
+function toast(m){var e=document.getElementById('toast');e.textContent=m;e.className='toast on';setTimeout(function(){e.className='toast'},2400)}
+var TABS=[['proj','Projets'],['metre','Métré'],['synth','Synthèse'],['devis','Devis'],['prix','Prix'],['ao','AO']];
+function vProj(){var h='<div class="card"><h2>Mes projets</h2>';
+S.pr.forEach(function(p,i){var t=tot(p);h+='<div class="row"><div><b>'+esc(p.n)+'</b>'+(i===S.cur?' ✓':'')+'<div class="mute">'+esc(p.cl)+' · '+fmt(t.ht)+' F HT</div></div><div><button class="s" data-a="open" data-i="'+i+'">Ouvrir</button> <button class="s" data-a="dup" data-i="'+i+'">Copier</button> <button class="g" data-a="delp" data-i="'+i+'">Suppr.</button></div></div>'});
+h+='</div><div class="card"><h2>Nouveau projet</h2><div class="form"><input id="pn" placeholder="Nom du projet" class="w"><input id="pc" placeholder="Client" class="w"><button class="acc" data-a="newp">Créer le projet</button></div></div><div class="card"><h2>Mon entreprise</h2><input class="w" data-f="ent" value="'+esc(S.ent)+'" aria-label="Nom de l’entreprise"><p class="mute">Ce nom apparaît en tête des devis.</p><div class="form" style="grid-template-columns:1fr 1fr"><button class="s" data-a="bak">Sauvegarder (fichier)</button><button class="s" data-a="imp">Restaurer</button></div><input type="file" id="fi" accept=".json,application/json" hidden><button class="g" data-a="reset">Remettre les données d’exemple</button></div>';return h}
+function vMetre(){var p=P(),k=K(p),h='<div class="card"><h2>Lignes de tâches</h2>';
+p.lines.forEach(function(l,i){var o=O(l.o),d=ds(o);h+='<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(o?esc(o.n):'Ouvrage supprimé')+'</b><div class="mute">'+esc(l.o)+' · DS '+fmt(d.all)+' F/'+(o?esc(o.u):'')+' · HT '+fmt(d.all*l.q*k)+' F</div><div class="form" style="grid-template-columns:1fr 90px auto;align-items:center"><input data-f="lot" data-i="'+i+'" value="'+esc(l.lot||'')+'" placeholder="Lot" aria-label="Lot"><input class="n" type="number" min="0" step="any" data-f="q" data-i="'+i+'" value="'+l.q+'" aria-label="Quantité"><button class="g" data-a="dell" data-i="'+i+'">Retirer</button></div></div>'});
+if(!p.lines.length)h+='<p class="mute">Aucune ligne. Ajoutez un ouvrage ci-dessous.</p>';
+h+='</div><div class="card"><h2>Ajouter une ligne</h2><div class="form"><select id="ao">'+S.ouv.map(function(o){return'<option value="'+esc(o.c)+'">'+esc(o.c)+' – '+esc(o.n)+'</option>'}).join('')+'</select><input id="al" class="w" placeholder="Lot (ex. Lot 1 - Terrassement)"><button class="acc" data-a="addl">Ajouter au métré</button></div></div>';return h}
+function vSynth(){var p=P(),t=tot(p),ht=t.ht,q=p.par;function r(l,v,c){return'<div class="row'+(c||'')+'"><span>'+l+'</span><span>'+fmt(v)+' F <span class="mute">'+(ht?Math.round(v/ht*1000)/10:0)+' %</span></span></div>'}
+var h='<div class="card"><h2>Du déboursé sec au prix de vente</h2>'+r('Matériaux',t.mat)+r('Main-d’œuvre',t.mo)+r('Matériel',t.eng)+r('Sous-traitance',t.st)+r('Déboursé sec',t.all,' tot')+r('Frais de chantier',t.all*q.fc/100)+r('Frais généraux',ht*q.fg/100)+r('Aléas',ht*q.al/100)+r('Bénéfice',ht*q.be/100)+r('Prix de vente HT',ht,' big')+'<div class="row"><span>TVA '+q.tva+' %</span><span>'+fmt(ht*q.tva/100)+' F</span></div><div class="row big"><span>Prix TTC</span><span>'+fmt(ht*(1+q.tva/100))+' F</span></div></div>';
+h+='<div class="card"><h2>Par lot</h2>';Object.keys(t.lots).forEach(function(k){h+='<div class="row"><span>'+esc(k)+'</span><span>DS '+fmt(t.lots[k].ds)+' · HT '+fmt(t.lots[k].ds*t.k)+' F</span></div>'});
+h+='</div><div class="card"><h2>Coefficients</h2><div class="mute">Coefficient K = '+t.k.toFixed(4)+'</div>';
+[['fc','Frais de chantier (% du DS)'],['fg','Frais généraux (% du prix)'],['al','Aléas (% du prix)'],['be','Bénéfice (% du prix)'],['tva','TVA (%)']].forEach(function(x){h+='<div class="row"><label for="p'+x[0]+'">'+x[1]+'</label><input id="p'+x[0]+'" class="n" type="number" min="0" max="60" step="0.5" data-f="par" data-k="'+x[0]+'" value="'+q[x[0]]+'"></div>'});
+var pr=ht*(1-q.rem/100),mg=pr-t.all-t.all*q.fc/100-ht*(q.fg+q.al)/100;
+return h+'</div><div class="card"><h2>Simulation de remise</h2><div class="row"><label for="prem">Remise consentie (%)</label><input id="prem" class="n" type="number" min="0" max="50" step="0.5" data-f="par" data-k="rem" value="'+q.rem+'"></div><div class="row"><span>Prix HT après remise</span><b>'+fmt(pr)+' F</b></div><div class="row"><span>Marge résiduelle</span><b class="'+(mg<0?'warn':'')+'">'+fmt(mg)+' F ('+(pr?Math.round(mg/pr*1000)/10:0)+' %)</b></div>'+(mg<0?'<p class="warn">Avec cette remise, vous vendez à perte.</p>':'')+'</div>'}
+function vDevis(){var p=P(),t=tot(p),k=t.k,q=p.par,rows=p.lines.slice().sort(function(a,b){return(a.lot||'').localeCompare(b.lot||'')}),h='<div class="card"><h2>'+esc(S.ent)+'</h2><div>Devis : <b>'+esc(p.n)+'</b></div><div class="mute">Client : '+esc(p.cl)+' · '+new Date().toLocaleDateString('fr-FR')+'</div><table style="margin-top:8px"><tr><th>Désignation</th><th>Qté</th><th>PU HT</th><th>Montant HT</th></tr>',last=null,csv='Lot;Code;Désignation;Unité;Quantité;PU HT;Montant HT\n';
+rows.forEach(function(l){var o=O(l.o);if(!o)return;var pu=ds(o).all*k;if(l.lot!==last){h+='<tr><td class="lot" colspan="4">'+esc(l.lot||'Sans lot')+'</td></tr>';last=l.lot}
+h+='<tr><td>'+esc(o.n)+'</td><td>'+l.q+' '+esc(o.u)+'</td><td>'+fmt(pu)+'</td><td>'+fmt(pu*l.q)+'</td></tr>';csv+=[l.lot||'',o.c,o.n,o.u,l.q,Math.round(pu),Math.round(pu*l.q)].join(';')+'\n'});
+h+='</table><div class="row tot"><span>Total HT</span><span>'+fmt(t.ht)+' F</span></div><div class="row"><span>TVA '+q.tva+' %</span><span>'+fmt(t.ht*q.tva/100)+' F</span></div><div class="row big"><span>Total TTC</span><span>'+fmt(t.ht*(1+q.tva/100))+' F</span></div></div>';
+window._csv=csv;return h+'<div class="card noprint"><h2>Export</h2><div class="form" style="grid-template-columns:1fr 1fr"><button class="acc" data-a="print">Imprimer / PDF</button><button class="s" data-a="csv">Télécharger CSV</button></div><p class="mute">Le fichier CSV s’ouvre dans Excel. Vous pouvez aussi copier le tableau :</p><textarea class="w" rows="6" readonly aria-label="Tableau CSV">'+esc(csv)+'</textarea></div>'}
+function vPrix(){var h='<div class="seg"><button data-a="pt" data-v="res" aria-pressed="'+(ptab==='res')+'">Ressources</button><button data-a="pt" data-v="ouv" aria-pressed="'+(ptab==='ouv')+'">Ouvrages</button></div>';
+if(ptab==='res'){h+='<div class="card"><h2>Bibliothèque de prix (FCFA)</h2>';S.res.forEach(function(r,i){h+='<div class="row"><div>'+esc(r.n)+'<div class="mute">'+esc(r.c)+' · '+CAT[r.cat]+' · FCFA/'+esc(r.u)+'</div></div><div><input class="n" type="number" min="0" step="50" data-f="rp" data-i="'+i+'" value="'+r.p+'" aria-label="Prix"><button class="g" data-a="delr" data-i="'+i+'">✕</button></div></div>'});
+h+='</div><div class="card"><h2>Nouvelle ressource</h2><div class="form"><div class="f2"><input id="rc" placeholder="Code"><input id="ru" placeholder="Unité (m³, j, h…)"></div><input id="rn" class="w" placeholder="Désignation"><div class="f2"><select id="rk">'+Object.keys(CAT).map(function(k){return'<option value="'+k+'">'+CAT[k]+'</option>'}).join('')+'</select><input id="rpx" type="number" min="0" placeholder="Prix HT"></div><button class="acc" data-a="addr">Ajouter la ressource</button></div></div>'}
+else{h+='<div class="card"><h2>Ouvrages</h2>';S.ouv.forEach(function(o,i){var d=ds(o);h+='<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="border:0"><div><b>'+esc(o.n)+'</b><div class="mute">'+esc(o.c)+' · DS '+fmt(d.all)+' F/'+esc(o.u)+'</div></div><div><button class="s" data-a="ed" data-c="'+esc(o.c)+'">'+(edit===o.c?'Fermer':'Composition')+'</button> <button class="g" data-a="delo" data-i="'+i+'">✕</button></div></div>';
+if(edit===o.c){o.comp.forEach(function(x,j){var r=R(x[0]);h+='<div class="row"><span>'+(r?esc(r.n):esc(x[0])+' (supprimée)')+'<span class="mute"> /'+(r?esc(r.u):'')+'</span></span><span><input class="n" type="number" min="0" step="any" data-f="oq" data-i="'+i+'" data-j="'+j+'" value="'+x[1]+'" aria-label="Quantité"><button class="g" data-a="delc" data-i="'+i+'" data-j="'+j+'">✕</button></span></div>'});
+h+='<div class="form" style="grid-template-columns:1fr 80px auto"><select id="cr">'+S.res.map(function(r){return'<option value="'+esc(r.c)+'">'+esc(r.n)+'</option>'}).join('')+'</select><input id="cq" type="number" min="0" step="any" placeholder="Qté"><button class="acc" data-a="addc" data-i="'+i+'">+</button></div>'}h+='</div>'});
+h+='</div><div class="card"><h2>Nouvel ouvrage</h2><div class="form"><div class="f2"><input id="oc" placeholder="Code"><input id="ou" placeholder="Unité"></div><input id="on" class="w" placeholder="Désignation"><button class="acc" data-a="addo">Créer l’ouvrage</button></div></div>'}return h}
+function vAO(){var p=P(),n=p.ao.filter(function(a){return a[1]}).length,pc=p.ao.length?Math.round(n/p.ao.length*100):0,j='';
+if(p.date){var d=Math.ceil((new Date(p.date)-new Date(new Date().toDateString()))/864e5);j=d<0?'<span class="warn">Date dépassée</span>':d<=3?'<span class="warn">Dépôt dans '+d+' j</span>':'Dépôt dans '+d+' jours'}
+var h='<div class="card"><h2>Dossier – '+esc(p.n)+'</h2><div class="row"><span>Pièces prêtes</span><b>'+n+' / '+p.ao.length+'</b></div><div class="bar"><i style="width:'+pc+'%"></i></div><div class="row"><label for="dd">Date de dépôt</label><input id="dd" type="date" data-f="date" value="'+esc(p.date||'')+'"></div><div class="mute">'+j+'</div></div><div class="card"><h2>Pièces à fournir</h2>';
+p.ao.forEach(function(a,i){h+='<div class="row"><label style="flex:1;display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:20px;height:20px" data-f="chk" data-i="'+i+'"'+(a[1]?' checked':'')+'>'+esc(a[0])+'</label><button class="g" data-a="dela" data-i="'+i+'">✕</button></div>'});
+return h+'<div class="form" style="grid-template-columns:1fr auto"><input id="an" placeholder="Ajouter une pièce"><button class="s" data-a="adda">Ajouter</button></div><div style="margin-top:10px"><button class="acc" data-a="gen">Vérifier le dossier</button></div></div>'}
+function dl(name,txt,type){var u=URL.createObjectURL(new Blob([txt],{type:type+';charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function draw(){var p=P(),t=tot(p);document.getElementById('sub').textContent=p.n+' · '+p.cl;document.getElementById('hHT').textContent=fmt(t.ht)+' F';document.getElementById('hDS').textContent=fmt(t.all)+' F';
+document.getElementById('v').innerHTML={proj:vProj,metre:vMetre,synth:vSynth,devis:vDevis,prix:vPrix,ao:vAO}[tab]();
+document.getElementById('nav').innerHTML=TABS.map(function(x){return'<button data-a="tab" data-v="'+x[0]+'" aria-current="'+(tab===x[0])+'">'+x[1]+'</button>'}).join('');save()}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!b.dataset.a)return;var a=b.dataset.a,i=+b.dataset.i,p=P(),$=function(id){return document.getElementById(id)};
+if(a==='tab'){tab=b.dataset.v;window.scrollTo(0,0)}
+else if(a==='print'){window.print();return}
+else if(a==='csv'){dl('devis-'+p.n.replace(/[^a-z0-9]+/gi,'_')+'.csv','\ufeff'+(window._csv||''),'text/csv');return}
+else if(a==='bak'){dl('chiffrao-sauvegarde.json',JSON.stringify(S),'application/json');return}
+else if(a==='imp'){document.getElementById('fi').click();return}
+else if(a==='open'){S.cur=i;tab='metre'}
+else if(a==='dup'){var c=JSON.parse(JSON.stringify(S.pr[i]));c.n+=' (copie)';S.pr.push(c);S.cur=S.pr.length-1}
+else if(a==='delp'){if(S.pr.length<2){toast('Gardez au moins un projet.');return}S.pr.splice(i,1);S.cur=0}
+else if(a==='newp'){var n=$('pn').value.trim();if(!n){toast('Donnez un nom au projet.');return}S.pr.push({n:n,cl:$('pc').value.trim(),par:{fc:10,fg:12,al:3,be:8,tva:18,rem:0},lines:[],ao:AO0.map(function(t){return[t,0]}),date:''});S.cur=S.pr.length-1;tab='metre'}
+else if(a==='reset'){if(!window._rs){window._rs=1;toast('Touchez encore une fois pour tout remettre à zéro.');setTimeout(function(){window._rs=0},4000);return}window._rs=0;S=seed();tab='proj'}
+else if(a==='dell'){p.lines.splice(i,1)}
+else if(a==='addl'){if(!S.ouv.length){toast('Créez d’abord un ouvrage.');return}p.lines.push({o:$('ao').value,q:1,lot:$('al').value.trim()})}
+else if(a==='pt'){ptab=b.dataset.v}
+else if(a==='delr'){var r=S.res[i],used=S.ouv.some(function(o){return o.comp.some(function(x){return x[0]===r.c})});if(used){toast('Cette ressource sert dans un ouvrage : retirez-la d’abord.');return}S.res.splice(i,1)}
+else if(a==='addr'){var c=$('rc').value.trim(),n=$('rn').value.trim();if(!c||!n||R(c)){toast(R(c)?'Ce code existe déjà.':'Code et désignation requis.');return}S.res.push({c:c,n:n,cat:$('rk').value,u:$('ru').value.trim(),p:num($('rpx').value)})}
+else if(a==='ed'){edit=edit===b.dataset.c?'':b.dataset.c}
+else if(a==='delo'){var oc=S.ouv[i].c;if(S.pr.some(function(q){return q.lines.some(function(l){return l.o===oc})})){toast('Cet ouvrage est utilisé dans un projet.');return}S.ouv.splice(i,1)}
+else if(a==='delc'){S.ouv[i].comp.splice(+b.dataset.j,1)}
+else if(a==='addc'){var q=num($('cq').value);if(!q){toast('Saisissez une quantité.');return}S.ouv[i].comp.push([$('cr').value,q])}
+else if(a==='addo'){var c=$('oc').value.trim(),n=$('on').value.trim();if(!c||!n||O(c)){toast(O(c)?'Ce code existe déjà.':'Code et désignation requis.');return}S.ouv.push({c:c,n:n,u:$('ou').value.trim(),comp:[]});edit=c}
+else if(a==='dela'){p.ao.splice(i,1)}
+else if(a==='adda'){var t=$('an').value.trim();if(!t)return;p.ao.push([t,0])}
+else if(a==='gen'){var m=p.ao.filter(function(x){return!x[1]}).length;toast(m?'Il manque '+m+' pièce(s) avant le dépôt.':'Dossier complet : toutes les pièces sont prêtes.')}
+draw()});
+document.addEventListener('change',function(e){var t=e.target,d=t.dataset,p=P();if(!d.f)return;
+if(d.f==='ent')S.ent=t.value;else if(d.f==='q')p.lines[+d.i].q=num(t.value);else if(d.f==='lot')p.lines[+d.i].lot=t.value.trim();
+else if(d.f==='par')p.par[d.k]=num(t.value);else if(d.f==='rp')S.res[+d.i].p=num(t.value);else if(d.f==='oq')S.ouv[+d.i].comp[+d.j][1]=num(t.value);
+else if(d.f==='date')p.date=t.value;else if(d.f==='chk')p.ao[+d.i][1]=t.checked?1:0;draw()});
+document.addEventListener('change',function(e){if(e.target.id!=='fi')return;var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.pr||!d.pr.length||!d.res||!d.ouv)throw 0;S=d;S.cur=0;tab='proj';draw();toast('Données restaurées.')}catch(x){toast('Fichier de sauvegarde non valide.')}};r.readAsText(f)});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}
+draw();
+</script>
+</body>
+</html>

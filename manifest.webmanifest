@@ -1,0 +1,17 @@
+{
+  "name": "ChiffrAO - Devis et appels d'offres BTP",
+  "short_name": "ChiffrAO",
+  "description": "Déboursé sec, devis et dossiers d'appel d'offres pour le BTP",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e9eaeb",
+  "theme_color": "#23272b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
